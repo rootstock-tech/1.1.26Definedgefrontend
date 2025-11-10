@@ -125,6 +125,14 @@ function App() {
     }
   };
 
+  if (showAdmin) {
+    return (
+      <div className="App">
+        <AdminPanel onBack={() => setShowAdmin(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="App">
       <div className="chat-container">
