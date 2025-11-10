@@ -154,6 +154,22 @@ function App() {
               <Plus size={18} />
               New Chat
             </Button>
+            <Button
+              onClick={() => setShowAdmin(true)}
+              style={{
+                width: "100%",
+                marginTop: "12px",
+                background: "var(--definedge-blue)",
+                color: "white",
+                height: "40px",
+                borderRadius: "10px",
+                fontSize: "14px"
+              }}
+              data-testid="admin-panel-button"
+            >
+              <Settings size={16} style={{ marginRight: "6px" }} />
+              Admin Panel
+            </Button>
           </div>
 
           <ScrollArea className="sessions-list">
