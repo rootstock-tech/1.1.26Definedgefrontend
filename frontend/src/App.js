@@ -1,18 +1,20 @@
 import { useState, useEffect, useRef } from "react";
 import "@/App.css";
 import axios from "axios";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
-import { Send, Plus, MessageSquare, TrendingUp, BookOpen, Sparkles, Settings, GraduationCap, Target } from "lucide-react";
+import { Send, Plus, MessageSquare, TrendingUp, BookOpen, Sparkles, Settings, GraduationCap, Target, Video } from "lucide-react";
 import { toast } from "sonner";
 import AdminPanel from "./AdminPanel";
+import ExplainerDemo from "./pages/ExplainerDemo";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-function App() {
+function ChatInterface() {
   const [sessions, setSessions] = useState([]);
   const [currentSession, setCurrentSession] = useState(null);
   const [messages, setMessages] = useState([]);
