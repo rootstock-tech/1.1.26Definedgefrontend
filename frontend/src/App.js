@@ -142,7 +142,7 @@ function App() {
             <div className="brand">
               <TrendingUp className="brand-icon" />
               <div>
-                <h1 className="brand-title">Define Edge</h1>
+                <h1 className="brand-title">Definedge</h1>
                 <p className="brand-subtitle">Learning Assistant</p>
               </div>
             </div>
