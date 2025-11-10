@@ -292,29 +292,49 @@ function App() {
             <Card className="insights-card">
               <h3 className="insights-title">
                 <TrendingUp size={20} />
-                {stockData.symbol} Insights
+                {stockData.symbol} - {stockData.company_name}
               </h3>
               
+              <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginBottom: "16px" }}>
+                {stockData.exchange} | {stockData.sector}
+              </div>
+
               <div className="insight-section">
-                <h4 className="section-title">R Zone Data</h4>
+                <h4 className="section-title">
+                  <Target size={14} />
+                  R Zone Data
+                </h4>
                 <div className="data-grid">
                   <div className="data-item">
                     <span className="data-label">Price</span>
-                    <span className="data-value">₹{stockData.r_zone_data.current_price}</span>
+                    <span className="data-value">₹{stockData.r_zone_data.current_price.toFixed(2)}</span>
                   </div>
                   <div className="data-item">
                     <span className="data-label">Change</span>
-                    <span className="data-value positive">{stockData.r_zone_data.day_change}</span>
+                    <span className={`data-value ${stockData.r_zone_data.day_change.includes('+') ? 'positive' : 'negative'}`}>
+                      {stockData.r_zone_data.day_change}
+                    </span>
                   </div>
                   <div className="data-item">
                     <span className="data-label">Signal</span>
                     <span className="data-value">{stockData.r_zone_data.signal}</span>
                   </div>
+                  <div className="data-item">
+                    <span className="data-label">Support</span>
+                    <span className="data-value">₹{stockData.r_zone_data.support_level}</span>
+                  </div>
+                  <div className="data-item">
+                    <span className="data-label">Resistance</span>
+                    <span className="data-value">₹{stockData.r_zone_data.resistance_level}</span>
+                  </div>
                 </div>
               </div>
 
               <div className="insight-section">
-                <h4 className="section-title">Radar Analysis</h4>
+                <h4 className="section-title">
+                  <TrendingUp size={14} />
+                  Radar Analysis
+                </h4>
                 <div className="data-grid">
                   <div className="data-item">
                     <span className="data-label">Rating</span>
@@ -325,12 +345,73 @@ function App() {
                     <span className="data-value">{stockData.radar_data.rsi}</span>
                   </div>
                   <div className="data-item">
+                    <span className="data-label">MACD</span>
+                    <span className="data-value">{stockData.radar_data.macd}</span>
+                  </div>
+                  <div className="data-item">
                     <span className="data-label">Trend</span>
                     <span className="data-value">{stockData.radar_data.trend}</span>
                   </div>
                 </div>
               </div>
+
+              {stockData.opestra_strategies && (
+                <div className="insight-section">
+                  <h4 className="section-title">Opestra Strategies</h4>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    {stockData.opestra_strategies.map((strategy, idx) => (
+                      <div key={idx} style={{
+                        padding: "10px 12px",
+                        background: "rgba(243, 183, 0, 0.05)",
+                        border: "1px solid rgba(243, 183, 0, 0.2)",
+                        borderRadius: "8px",
+                        fontSize: "13px"
+                      }}>
+                        <div style={{ fontWeight: 700, color: "var(--definedge-blue)", marginBottom: "4px" }}>
+                          {strategy.name}
+                        </div>
+                        <div style={{ color: "var(--text-secondary)", fontSize: "12px" }}>
+                          Suitability: {strategy.suitability}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </Card>
+
+            {/* Learning Recommendations */}
+            {learningContent && learningContent.length > 0 && (
+              <div className="learning-recommendations">
+                <h3 style={{
+                  fontFamily: "Space Grotesk, sans-serif",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  color: "var(--definedge-blue)",
+                  marginBottom: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px"
+                }}>
+                  <GraduationCap size={20} style={{ color: "var(--definedge-gold)" }} />
+                  Recommended Learning
+                </h3>
+                {learningContent.slice(0, 3).map((item, idx) => (
+                  <div key={idx} className="learning-item" data-testid={`learning-item-${idx}`}>
+                    <div className="learning-item-platform">{item.platform}</div>
+                    <div className="learning-item-title">{item.title}</div>
+                    <div className="learning-item-desc">
+                      {item.why_relevant || item.description}
+                    </div>
+                    {item.duration && (
+                      <div style={{ fontSize: "11px", color: "var(--text-secondary)", marginTop: "6px" }}>
+                        Duration: {item.duration} | Level: {item.level}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
