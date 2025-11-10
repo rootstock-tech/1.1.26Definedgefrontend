@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
-import { Send, Plus, MessageSquare, TrendingUp, BookOpen, Sparkles } from "lucide-react";
+import { Send, Plus, MessageSquare, TrendingUp, BookOpen, Sparkles, Settings, GraduationCap, Target } from "lucide-react";
 import { toast } from "sonner";
+import AdminPanel from "./AdminPanel";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -18,6 +19,8 @@ function App() {
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [stockData, setStockData] = useState(null);
+  const [learningContent, setLearningContent] = useState(null);
+  const [showAdmin, setShowAdmin] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
