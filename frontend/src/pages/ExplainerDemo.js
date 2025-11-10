@@ -7,7 +7,7 @@ export default function ExplainerDemo() {
   const navigate = useNavigate();
 
   return (
-    <div>
+    <div style={{ height: "100vh", overflow: "auto", background: "linear-gradient(135deg, #0D2E52 0%, #1C4E80 50%, #2E6BA8 100%)" }}>
       <div style={{ 
         padding: "20px", 
         background: "white", 
