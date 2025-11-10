@@ -301,7 +301,7 @@ function ChatInterface() {
 
         {/* Stock Insights Panel */}
         {stockData && (
-          <div className="insights-panel">
+          <div className="insights-panel" key="insights-panel">
             <Card className="insights-card">
               <h3 className="insights-title">
                 <TrendingUp size={20} />
