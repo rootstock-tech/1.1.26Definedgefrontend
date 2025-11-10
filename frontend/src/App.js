@@ -197,7 +197,7 @@ function App() {
                 <div className="welcome-icon">
                   <Sparkles size={48} />
                 </div>
-                <h2 className="welcome-title">Welcome to Define Edge Learning Assistant</h2>
+                <h2 className="welcome-title">Welcome to Definedge Learning Assistant</h2>
                 <p className="welcome-subtitle">
                   Ask me about any stock and I'll help you understand it with insights from R Zone & Radar,
                   plus recommend relevant courses from Gurukul, Insight, and Shelf.
