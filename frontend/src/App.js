@@ -128,16 +128,11 @@ function ChatInterface() {
   };
 
   if (showAdmin) {
-    return (
-      <div className="App">
-        <AdminPanel onBack={() => setShowAdmin(false)} />
-      </div>
-    );
+    return <AdminPanel onBack={() => setShowAdmin(false)} />;
   }
 
   return (
-    <div className="App">
-      <div className="chat-container">
+    <div className="chat-container">
         {/* Sidebar */}
         <div className="sidebar">
           <div className="sidebar-header">
