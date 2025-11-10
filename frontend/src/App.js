@@ -1,52 +1,306 @@
-import { useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card } from "@/components/ui/card";
+import { Send, Plus, MessageSquare, TrendingUp, BookOpen, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
+function App() {
+  const [sessions, setSessions] = useState([]);
+  const [currentSession, setCurrentSession] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [inputMessage, setInputMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [stockData, setStockData] = useState(null);
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
-    helloWorldApi();
+    scrollToBottom();
+  }, [messages]);
+
+  useEffect(() => {
+    loadSessions();
   }, []);
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  const loadSessions = async () => {
+    try {
+      const response = await axios.get(`${API}/chat/sessions`);
+      setSessions(response.data);
+      if (response.data.length === 0) {
+        createNewSession();
+      } else {
+        selectSession(response.data[0]);
+      }
+    } catch (error) {
+      console.error("Error loading sessions:", error);
+    }
+  };
 
-function App() {
+  const createNewSession = async () => {
+    try {
+      const response = await axios.post(`${API}/chat/new`);
+      const newSession = response.data;
+      setSessions([newSession, ...sessions]);
+      setCurrentSession(newSession);
+      setMessages([]);
+      setStockData(null);
+    } catch (error) {
+      console.error("Error creating session:", error);
+      toast.error("Failed to create new chat");
+    }
+  };
+
+  const selectSession = async (session) => {
+    setCurrentSession(session);
+    try {
+      const response = await axios.get(`${API}/chat/history/${session.id}`);
+      setMessages(response.data);
+      setStockData(null);
+    } catch (error) {
+      console.error("Error loading messages:", error);
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!inputMessage.trim() || !currentSession) return;
+
+    const userMsg = inputMessage;
+    setInputMessage("");
+    setIsLoading(true);
+
+    // Optimistically add user message
+    const tempUserMsg = {
+      role: "user",
+      content: userMsg,
+      timestamp: new Date().toISOString(),
+    };
+    setMessages([...messages, tempUserMsg]);
+
+    try {
+      const response = await axios.post(`${API}/chat/message`, {
+        session_id: currentSession.id,
+        content: userMsg,
+      });
+
+      // Update messages with actual server response
+      setMessages([...messages, response.data.user_message, response.data.ai_message]);
+      
+      if (response.data.stock_data) {
+        setStockData(response.data.stock_data);
+      }
+
+      // Reload sessions to update titles
+      loadSessions();
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast.error("Failed to send message");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
   return (
     <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <div className="chat-container">
+        {/* Sidebar */}
+        <div className="sidebar">
+          <div className="sidebar-header">
+            <div className="brand">
+              <TrendingUp className="brand-icon" />
+              <div>
+                <h1 className="brand-title">Define Edge</h1>
+                <p className="brand-subtitle">Learning Assistant</p>
+              </div>
+            </div>
+            <Button
+              onClick={createNewSession}
+              className="new-chat-btn"
+              data-testid="new-chat-button"
+            >
+              <Plus size={18} />
+              New Chat
+            </Button>
+          </div>
+
+          <ScrollArea className="sessions-list">
+            {sessions.map((session) => (
+              <div
+                key={session.id}
+                className={`session-item ${
+                  currentSession?.id === session.id ? "active" : ""
+                }`}
+                onClick={() => selectSession(session)}
+                data-testid={`session-${session.id}`}
+              >
+                <MessageSquare size={16} />
+                <span className="session-title">{session.title}</span>
+              </div>
+            ))}
+          </ScrollArea>
+        </div>
+
+        {/* Main Chat Area */}
+        <div className="main-chat">
+          {messages.length === 0 ? (
+            <div className="welcome-screen">
+              <div className="welcome-content">
+                <div className="welcome-icon">
+                  <Sparkles size={48} />
+                </div>
+                <h2 className="welcome-title">Welcome to Define Edge Learning Assistant</h2>
+                <p className="welcome-subtitle">
+                  Ask me about any stock and I'll help you understand it with insights from R Zone & Radar,
+                  plus recommend relevant courses from Gurukul, Insight, and Shelf.
+                </p>
+                <div className="welcome-examples">
+                  <div className="example-card">
+                    <TrendingUp size={20} />
+                    <span>"Tell me about KSCL stock"</span>
+                  </div>
+                  <div className="example-card">
+                    <BookOpen size={20} />
+                    <span>"What does RSI mean?"</span>
+                  </div>
+                  <div className="example-card">
+                    <MessageSquare size={20} />
+                    <span>"Help me understand support levels"</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ScrollArea className="messages-area">
+              <div className="messages-container">
+                {messages.map((msg, index) => (
+                  <div
+                    key={index}
+                    className={`message ${msg.role}`}
+                    data-testid={`message-${msg.role}-${index}`}
+                  >
+                    <div className="message-avatar">
+                      {msg.role === "user" ? (
+                        <div className="user-avatar">You</div>
+                      ) : (
+                        <TrendingUp size={20} />
+                      )}
+                    </div>
+                    <div className="message-content">
+                      <p className="message-text">{msg.content}</p>
+                      {msg.stock_symbol && msg.role === "user" && (
+                        <span className="stock-badge">{msg.stock_symbol}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {isLoading && (
+                  <div className="message assistant">
+                    <div className="message-avatar">
+                      <TrendingUp size={20} />
+                    </div>
+                    <div className="message-content">
+                      <div className="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+          )}
+
+          {/* Input Area */}
+          <div className="input-area">
+            <div className="input-container">
+              <Input
+                type="text"
+                placeholder="Ask about any stock (e.g., KSCL, RELIANCE)..."
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                disabled={isLoading}
+                className="chat-input"
+                data-testid="chat-input"
+              />
+              <Button
+                onClick={sendMessage}
+                disabled={isLoading || !inputMessage.trim()}
+                className="send-button"
+                data-testid="send-button"
+              >
+                <Send size={18} />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Stock Insights Panel */}
+        {stockData && (
+          <div className="insights-panel">
+            <Card className="insights-card">
+              <h3 className="insights-title">
+                <TrendingUp size={20} />
+                {stockData.symbol} Insights
+              </h3>
+              
+              <div className="insight-section">
+                <h4 className="section-title">R Zone Data</h4>
+                <div className="data-grid">
+                  <div className="data-item">
+                    <span className="data-label">Price</span>
+                    <span className="data-value">₹{stockData.r_zone_data.current_price}</span>
+                  </div>
+                  <div className="data-item">
+                    <span className="data-label">Change</span>
+                    <span className="data-value positive">{stockData.r_zone_data.day_change}</span>
+                  </div>
+                  <div className="data-item">
+                    <span className="data-label">Signal</span>
+                    <span className="data-value">{stockData.r_zone_data.signal}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="insight-section">
+                <h4 className="section-title">Radar Analysis</h4>
+                <div className="data-grid">
+                  <div className="data-item">
+                    <span className="data-label">Rating</span>
+                    <span className="data-value">{stockData.radar_data.technical_rating}</span>
+                  </div>
+                  <div className="data-item">
+                    <span className="data-label">RSI</span>
+                    <span className="data-value">{stockData.radar_data.rsi}</span>
+                  </div>
+                  <div className="data-item">
+                    <span className="data-label">Trend</span>
+                    <span className="data-value">{stockData.radar_data.trend}</span>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
