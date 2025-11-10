@@ -92,11 +92,19 @@ function App() {
         content: userMsg,
       });
 
-      // Update messages with actual server response
-      setMessages([...messages, response.data.user_message, response.data.ai_message]);
+      // Update messages with actual server response (replace temp message with real ones)
+      setMessages(prevMessages => {
+        // Remove the temporary message and add the real ones
+        const withoutTemp = prevMessages.slice(0, -1);
+        return [...withoutTemp, response.data.user_message, response.data.ai_message];
+      });
       
       if (response.data.stock_data) {
+        console.log("Setting stock data:", response.data.stock_data);
         setStockData(response.data.stock_data);
+      } else {
+        console.log("No stock data in response");
+        setStockData(null);
       }
 
       // Reload sessions to update titles
