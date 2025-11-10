@@ -132,7 +132,8 @@ function ChatInterface() {
   }
 
   return (
-    <div className="chat-container">
+    <>
+      <div className="chat-container">
         {/* Sidebar */}
         <div className="sidebar">
           <div className="sidebar-header">
