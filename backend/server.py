@@ -491,7 +491,7 @@ Exchange: {stock_data['exchange']} | Sector: {stock_data['sector']}
 🔧 Opestra Strategy Recommendations:
 {chr(10).join([f"- {s['name']}: {s['suitability']} suitability - {s['description']}" for s in stock_data['opestra_strategies']])}
 
-📚 Recommended Learning from Define Edge:
+📚 Recommended Learning from Definedge:
 {chr(10).join([f"{i+1}. {rec['title']} ({rec['platform']}) - {rec.get('why_relevant', rec['description'])}" for i, rec in enumerate(learning_content)])}
 
 User's question: {message_input.content}
