@@ -1,7 +1,9 @@
 .gurukul-explainer {
   min-height: 100vh;
   background: linear-gradient(135deg, #0D2E52 0%, #1C4E80 50%, #2E6BA8 100%);
-  padding: 60px 20px;
+  padding: 60px 20px 100px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Hero Section */
