@@ -167,6 +167,22 @@ function ChatInterface() {
               <Settings size={16} style={{ marginRight: "6px" }} />
               Admin Panel
             </Button>
+            <Button
+              onClick={() => window.open('/explainer', '_blank')}
+              style={{
+                width: "100%",
+                marginTop: "12px",
+                background: "var(--definedge-gold)",
+                color: "var(--definedge-dark-blue)",
+                height: "40px",
+                borderRadius: "10px",
+                fontSize: "14px"
+              }}
+              data-testid="video-demo-button"
+            >
+              <Video size={16} style={{ marginRight: "6px" }} />
+              Video Demo
+            </Button>
           </div>
 
           <ScrollArea className="sessions-list">
