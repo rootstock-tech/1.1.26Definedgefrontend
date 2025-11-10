@@ -432,4 +432,17 @@ function ChatInterface() {
   );
 }
 
+function App() {
+  return (
+    <div className="App">
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<ChatInterface />} />
+          <Route path="/explainer" element={<ExplainerDemo />} />
+        </Routes>
+      </BrowserRouter>
+    </div>
+  );
+}
+
 export default App;
