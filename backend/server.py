@@ -120,9 +120,19 @@ def extract_stock_symbol(text: str) -> Optional[str]:
     pattern = r'\b([A-Z]{2,10})\b'
     matches = re.findall(pattern, text.upper())
     # Filter out common words that might be mistaken for symbols
-    common_words = ['I', 'AM', 'IS', 'ARE', 'THE', 'AND', 'OR', 'BUT', 'FOR', 'TO', 'FROM', 'IN', 'ON', 'AT', 'BY', 'WITH', 'ABOUT']
+    common_words = [
+        'I', 'AM', 'IS', 'ARE', 'WAS', 'WERE', 'BE', 'BEEN', 'THE', 'AND', 'OR', 'BUT', 
+        'FOR', 'TO', 'FROM', 'IN', 'ON', 'AT', 'BY', 'WITH', 'ABOUT', 'AS', 'INTO',
+        'THROUGH', 'DURING', 'BEFORE', 'AFTER', 'ABOVE', 'BELOW', 'UP', 'DOWN',
+        'OUT', 'OFF', 'OVER', 'UNDER', 'AGAIN', 'FURTHER', 'THEN', 'ONCE',
+        'HERE', 'THERE', 'WHEN', 'WHERE', 'WHY', 'HOW', 'ALL', 'BOTH', 'EACH',
+        'FEW', 'MORE', 'MOST', 'OTHER', 'SOME', 'SUCH', 'NO', 'NOR', 'NOT',
+        'ONLY', 'OWN', 'SAME', 'SO', 'THAN', 'TOO', 'VERY', 'CAN', 'WILL',
+        'JUST', 'SHOULD', 'NOW', 'TELL', 'ME', 'WANT', 'HELP', 'UNDERSTAND',
+        'STOCK', 'MARKET', 'PRICE', 'SHARE', 'WHAT', 'DOES', 'MEAN'
+    ]
     for match in matches:
-        if match not in common_words:
+        if match not in common_words and len(match) >= 3:
             return match
     return None
 
