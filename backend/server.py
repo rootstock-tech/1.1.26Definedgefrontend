@@ -396,7 +396,7 @@ Remember: You're not just answering questions - you're building confident, knowl
 # Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Define Edge Learning Assistant API", "version": "2.0"}
+    return {"message": "Definedge Learning Assistant API", "version": "2.0"}
 
 @api_router.post("/chat/new", response_model=ChatSession)
 async def create_new_session():
