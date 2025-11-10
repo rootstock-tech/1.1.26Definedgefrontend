@@ -429,7 +429,7 @@ function ChatInterface() {
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }
 
