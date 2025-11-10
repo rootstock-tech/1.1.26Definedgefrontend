@@ -57,7 +57,7 @@ export default function AdminPanel({ onBack }) {
           <ArrowLeft size={18} style={{ marginRight: "8px" }} />
           Back to Chat
         </Button>
-        <h1 className="admin-title">Define Edge Admin Dashboard</h1>
+        <h1 className="admin-title">Definedge Admin Dashboard</h1>
         <p className="admin-subtitle">Monitor chats, analytics, and user insights</p>
       </div>
 
